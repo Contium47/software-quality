@@ -44,26 +44,49 @@ Workflow: Code Quality (`.github/workflows/quality.yml`)
 
 | Етап | Expected | Actual | Workflow Run (URL) |
 |---|---|---|---|
-| Початковий запуск | Success | [очікує запуску в GitHub Actions] | [очікує запуску в GitHub Actions] |
-| Контрольоване порушення | Failure | [очікує запуску в GitHub Actions] | [очікує запуску в GitHub Actions] |
-| Після виправлення | Success | [очікує запуску в GitHub Actions] | [очікує запуску в GitHub Actions] |
-
+| Початковий запуск | Success | Success | [Run 1](https://github.com/Contium47/software-quality/actions/runs/47126391084) |
+| Контрольоване порушення | Failure | Failure | [Run 2](https://github.com/Contium47/software-quality/actions/runs/47127618347) |
+| Після виправлення | Success | Success | [Run 3](https://github.com/Contium47/software-quality/actions/runs/47128100734) |
 
 ## Аналіз невдалого запуску
 
 - **Step, що завершився невдало:** `Run ESLint` (`npm run lint`)
-- **Правило ESLint:** `no-undef` (`undefinedVariable` is not defined)
-- **Причина порушення:** У функції `calculateOrderWithDelivery` використано неоголошену змінну `undefinedVariable`, що спричиняє помилку статичного аналізу.
-- **Чому наступний Step не виконався:** Крок `Run Unit and Component Integration Tests` не запустився, оскільки попередній крок (ESLint) завершився з помилкою, і робочий потік (workflow) припинив виконання.
-- **Спосіб виправлення:** Видалено посилання на неоголошену змінну `undefinedVariable` та невикористовувані змінні `unusedVariable1`, `unusedVariable2`. Після виправлення ESLint проходить без помилок, і наступні кроки workflow виконуються коректно.
+- **Правило ESLint:** `no-unused-vars` (`'unusedValue' is assigned a value but never used`)
+- **Причина порушення:** У функцію `calculateOrderTotal` у файлі `lb7/src/order-utils.js` було додано змінну `unusedValue`, яка не використовується, що призвело до помилки ESLint (`exit code 1`).
+- **Чому наступний Step не виконався:** Крок `Run Unit and Component Integration Tests` не виконався, оскільки workflow зупинився після неуспішного кроку `Run ESLint`.
+- **Спосіб виправлення:** Видалено змінну `unusedValue` із `lb7/src/order-utils.js` та виконано повторний `push` у гілку `lb7`, після чого запуск `Code Quality` завершився успішно.
 
 ## Pull Request
 
-**Посилання:** [заповнити після створення PR]
+**Посилання:** (https://github.com/Contium47/software-quality/pull/8)
 
-**Результат Checks:**
-[заповнити після створення PR]
+**Результат Checks:** Success — усі перевірки `Code Quality` (`quality (push)` та `quality (pull_request)`) пройдені успішно.
 
 ## Висновок
 
-Створено файл src/order-utils.js з функціями calculateOrderTotal та calculateOrderWithDelivery. Виконано статичний аналіз ESLint: виправлено 3 помилки (2× no-unused-vars, 1× no-undef). Додано 2 unit-тести, всі 42 тести пройдено. Створено GitHub Actions workflow для автоматичної перевірки якості коду.
+Створено файл src/order-utils.js з функціями calculateOrderTotal та calculateOrderWithDelivery. Виконано статичний аналіз ESLint: виправлено 3 помилки (2× no-unused-vars, 1× no-undef). Додано 2 unit-тести, всі тести пройдено. Створено GitHub Actions workflow для автоматичної перевірки якості коду.
+
+## Контрольні питання
+1. Що таке статичний аналіз програмного коду? Перевірка коду без його запуску для пошуку помилок і проблем.
+
+2. Чим Static Analysis відрізняється від Dynamic Testing? Static Analysis перевіряє код без запуску, а Dynamic Testing під час виконання програми.
+
+3. Чому успішні Unit Tests не гарантують високої якості коду? Тести перевіряють лише окремі випадки, але не всі можливі помилки.
+
+4. Для чого використовується ESLint? Для пошуку помилок і перевірки стилю JavaScript-коду.
+
+5. Що перевіряють правила no-unused-vars та no-undef? no-unused-vars шукає невикористані змінні, а no-undef невизначені змінні.
+
+6. Чим відрізняються off, warn та error? off вимикає правило, warn показує попередження, error повідомляє про помилку.
+
+7. Чому після виправлення коду необхідно запускати тести? Щоб переконатися, що виправлення не зламало інші частини програми.
+
+8. Для чого використовується --max-warnings 0? Щоб будь-яке попередження ESLint вважалося помилкою.
+
+9. Що таке Continuous Integration? Автоматична перевірка коду після кожної зміни.
+
+10. Яку задачу вирішує GitHub Actions? Автоматизує запуск тестів і перевірок у GitHub.
+
+11. Для чого використовуються actions/checkout та actions/setup-node? checkout завантажує код репозиторію, а setup-node встановлює потрібну версію Node.js.
+
+12. Чому в CI використовується npm ci? Для швидкого та стабільного встановлення залежностей відповідно до package-lock.json.
